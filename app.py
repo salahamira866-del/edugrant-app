@@ -36,6 +36,8 @@ def home():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
+        print(">>> HIT POST /register <<<", flush=True)
+
         full_name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "").strip()
@@ -63,6 +65,9 @@ def register():
             return redirect(url_for("register"))
 
         otp_code = str(random.randint(100000, 999999))
+        print(f">>> GENERATED OTP: {otp_code} FOR {email} <<<", flush=True)
+
+        session["pending_otp"] = otp_code
         session["pending_registration"] = {
             "full_name": full_name,
             "email": email,
@@ -79,7 +84,7 @@ def register():
             subject="EduGrant Account Verification Code",
             body=f"Hello {full_name},\nYour EduGrant verification code is: {otp_code}",
         )
-        flash("A 6-digit verification code has been sent to your email.", "info")
+        flash(f"Verification code (for testing): {otp_code}", "info")
         return redirect(url_for("verify_otp"))
 
     return render_template("register.html")
@@ -110,10 +115,12 @@ def verify_otp():
 
         if not ok:
             session.pop("pending_registration", None)
+            session.pop("pending_otp", None)
             flash(msg, "danger")
             return redirect(url_for("register"))
 
         session.pop("pending_registration", None)
+        session.pop("pending_otp", None)
         flash(f"{msg} Your account is now verified.", "success")
         return redirect(url_for("login"))
 
