@@ -138,19 +138,23 @@ def convert_usd_to_egp(amount_usd: float) -> dict:
 
 
 def send_email_smtp(to_email: str, subject: str, body: str) -> dict:
-    """3. إرسال كود التفعيل وإيميل النتيجة عبر Gmail SMTP."""
+    """3. إرسال كود التفعيل وإيميل النتيجة عبر Gmail SMTP أو طباعته في Terminal عند المحاكاة."""
     smtp_user = os.getenv("SMTP_EMAIL", "").strip()
     smtp_password = os.getenv("SMTP_APP_PASSWORD", "").strip()
     smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
 
     if not smtp_user or not smtp_password:
+        print(
+            f"\n[SIMULATED EMAIL -> {to_email}] Subject: {subject}\n{body}\n",
+            flush=True,
+        )
         return {
             "sent": True,
             "mode": "simulated_log",
             "to": to_email,
             "subject": subject,
-            "message": "SMTP credentials not set; notification recorded in system log.",
+            "message": "SMTP credentials not set; printed in terminal log.",
         }
 
     try:
@@ -173,6 +177,10 @@ def send_email_smtp(to_email: str, subject: str, body: str) -> dict:
             "message": "Email sent successfully via Gmail SMTP.",
         }
     except Exception as exc:
+        print(
+            f"\n[SMTP FALLBACK -> {to_email}] Subject: {subject}\n{body}\nError: {exc}\n",
+            flush=True,
+        )
         return {
             "sent": False,
             "mode": "gmail_smtp_error",
